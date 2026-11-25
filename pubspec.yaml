@@ -1,0 +1,28 @@
+name: stocklite
+description: Catálogo digital e gerenciador de estoque pessoal.
+publish_to: none
+version: 0.2.0+1
+
+environment:
+  sdk: ^3.13.3
+
+dependencies:
+  dio: ^5.11.1
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_riverpod: ^3.5.0
+  intl: ^0.20.3
+  path: ^1.9.1
+  shared_preferences: ^2.5.6
+  sqflite: ^2.4.6
+  sqflite_common_ffi: ^2.4.7
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
