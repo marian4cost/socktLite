@@ -1,11 +1,139 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:stocklite/app.dart';
+import 'package:stocklite/core/network/api_client.dart';
+import 'package:stocklite/core/storage/database_helper.dart';
 
 void main() {
-  testWidgets('abre a rota inicial do StockLite', (tester) async {
-    await tester.pumpWidget(const ProviderScope(child: StockLiteApp()));
+  testWidgets('consulta catálogo e cadastra, edita e exclui do estoque', (
+    tester,
+  ) async {
+    final client = ApiClient();
+    client.dio.interceptors.insert(
+      0,
+      InterceptorsWrapper(
+        onRequest: (request, handler) {
+          const product = {
+            'id': 1,
+            'title': 'Monitor de teste',
+            'description': 'Tela para demonstração',
+            'category': 'electronics',
+            'price': 120,
+          };
+          final data = switch (request.path) {
+            '/products/categories' => [
+              {'slug': 'electronics', 'name': 'Eletrônicos'},
+            ],
+            '/products/1' => product,
+            _ => {
+              'products': [product],
+            },
+          };
+          handler.resolve(
+            Response(requestOptions: request, statusCode: 200, data: data),
+          );
+        },
+      ),
+    );
+    addTearDown(client.close);
+
+    sqfliteFfiInit();
+    final database = DatabaseHelper(
+      databaseFactoryFfiNoIsolate,
+      databasePath: inMemoryDatabasePath,
+    );
+    addTearDown(() async => (await database.database).close());
+    await tester.binding.setSurfaceSize(const Size(390, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          apiClientProvider.overrideWithValue(client),
+          databaseHelperProvider.overrideWithValue(database),
+        ],
+        child: const StockLiteApp(),
+      ),
+    );
     await tester.pumpAndSettle();
-    expect(find.text('StockLite'), findsOneWidget);
+
+    await tester.tap(find.text('Monitor de teste'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tela para demonstração'), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Estoque'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Novo produto'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Salvar produto'));
+    await tester.pumpAndSettle();
+    expect(find.text('Campo obrigatório.'), findsNWidgets(2));
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Nome'),
+      'Caderno',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Categoria'),
+      'Papelaria',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Preço'),
+      '12,50',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Quantidade'),
+      '3',
+    );
+    await tester.tap(find.text('Salvar produto'));
+    await tester.pumpAndSettle();
+    expect(find.text('Caderno'), findsOneWidget);
+    expect(find.textContaining('3 un. em estoque'), findsOneWidget);
+
+    await tester.tap(find.text('Caderno'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Quantidade'),
+      '0',
+    );
+    await tester.tap(find.text('Salvar produto'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('0 un. em estoque'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Buscar no estoque'),
+      'balde',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Nenhum produto corresponde à busca.'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Buscar no estoque'),
+      'papelaria',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Ações de Caderno'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Excluir'));
+    await tester.pumpAndSettle();
+    expect(find.text('Excluir do estoque?'), findsOneWidget);
+    await tester.tap(find.text('Cancelar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Caderno'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Ações de Caderno'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Excluir'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Excluir'));
+    await tester.pumpAndSettle();
+    expect(find.text('Caderno'), findsNothing);
+    expect(find.textContaining('Estoque vazio.'), findsOneWidget);
   });
 }

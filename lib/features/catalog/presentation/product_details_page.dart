@@ -1,0 +1,98 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+
+import '../../../core/network/dio_error_handler.dart';
+import '../../../core/widgets/product_image.dart';
+import '../../../core/widgets/status_view.dart';
+import '../domain/remote_product.dart';
+import 'catalog_viewmodel.dart';
+import 'offline_notice.dart';
+
+class ProductDetailsPage extends ConsumerWidget {
+  const ProductDetailsPage({super.key, required this.preview});
+
+  final RemoteProduct preview;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final provider = catalogDetailsProvider(preview);
+    final theme = Theme.of(context);
+    final dollars = NumberFormat.simpleCurrency(locale: 'pt_BR', name: 'USD');
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Detalhes do produto')),
+      body: ref
+          .watch(provider)
+          .when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (error, _) => StatusView(
+              icon: Icons.error_outline,
+              message: readableError(error),
+              onRetry: () => ref.invalidate(provider),
+            ),
+            data: (result) {
+              final product = result.data;
+              return Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 700),
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+                    children: [
+                      if (result.fromCache) const OfflineNotice(),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(24),
+                        child: SizedBox(
+                          height: 240,
+                          child: ProductImage(url: product.thumbnail),
+                        ),
+                      ),
+                      const SizedBox(height: 22),
+                      Text(
+                        product.title,
+                        style: theme.textTheme.headlineMedium,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        dollars.format(product.price),
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          color: theme.colorScheme.primary,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          Chip(
+                            label: Text(product.category.replaceAll('-', ' ')),
+                          ),
+                          Chip(label: Text('${product.stock} em estoque')),
+                          if (product.brand case final brand?)
+                            Chip(label: Text(brand)),
+                          if (product.rating case final rating?)
+                            Chip(
+                              label: Text('★ ${rating.toStringAsFixed(1)} / 5'),
+                            ),
+                          if (product.discountPercentage case final discount?)
+                            Chip(
+                              label: Text(
+                                '${discount.toStringAsFixed(1)}% de desconto',
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        product.description,
+                        style: theme.textTheme.bodyLarge,
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+    );
+  }
+}
