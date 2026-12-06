@@ -6,9 +6,17 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:stocklite/app.dart';
 import 'package:stocklite/core/network/api_client.dart';
 import 'package:stocklite/core/storage/database_helper.dart';
+import 'package:stocklite/features/auth/domain/user_session.dart';
+import 'package:stocklite/features/auth/presentation/auth_viewmodel.dart';
+
+class TestAuth extends AuthViewModel {
+  @override
+  Future<UserSession?> build() async =>
+      const UserSession(1, 'test', '', 'Teste', 'token');
+}
 
 void main() {
-  testWidgets('consulta catálogo e cadastra, edita e exclui do estoque', (
+  testWidgets('consulta catálogo, alterna favorito e gerencia o estoque', (
     tester,
   ) async {
     final client = ApiClient();
@@ -53,6 +61,7 @@ void main() {
       ProviderScope(
         overrides: [
           apiClientProvider.overrideWithValue(client),
+          authViewModelProvider.overrideWith(TestAuth.new),
           databaseHelperProvider.overrideWithValue(database),
         ],
         child: const StockLiteApp(),
@@ -63,8 +72,18 @@ void main() {
     await tester.tap(find.text('Monitor de teste'));
     await tester.pumpAndSettle();
     expect(find.text('Tela para demonstração'), findsOneWidget);
+    await tester.tap(find.byTooltip('Favoritar'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Remover favorito'), findsOneWidget);
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Favoritos'));
+    await tester.pumpAndSettle();
+    expect(find.text('Monitor de teste'), findsOneWidget);
+    await tester.tap(find.byTooltip('Remover favorito'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nenhum favorito.'), findsOneWidget);
 
     await tester.tap(find.text('Estoque'));
     await tester.pumpAndSettle();

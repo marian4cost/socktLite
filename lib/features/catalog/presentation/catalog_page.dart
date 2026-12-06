@@ -10,6 +10,7 @@ import '../../../core/widgets/product_image.dart';
 import '../../../core/widgets/status_view.dart';
 import '../domain/remote_product.dart';
 import 'catalog_viewmodel.dart';
+import '../../favorites/presentation/favorites_page.dart';
 import 'offline_notice.dart';
 
 enum CatalogOrder {
@@ -286,7 +287,18 @@ class _ProductGrid extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Expanded(child: ProductImage(url: product.thumbnail)),
+                    Expanded(
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          ProductImage(url: product.thumbnail),
+                          Align(
+                            alignment: Alignment.topRight,
+                            child: FavoriteButton(product: product),
+                          ),
+                        ],
+                      ),
+                    ),
                     Padding(
                       padding: const EdgeInsets.all(12),
                       child: Column(

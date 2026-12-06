@@ -50,6 +50,24 @@ class CatalogRemoteDataSource {
         .toList();
   }
 
+  Future<RemoteProduct> create(Map<String, dynamic> data) async =>
+      RemoteProduct.fromJson(
+        (await _dio.post<Map<String, dynamic>>(
+          '/products/add',
+          data: data,
+        )).data!,
+      );
+  Future<RemoteProduct> update(int id, Map<String, dynamic> data) async =>
+      RemoteProduct.fromJson(
+        (await _dio.put<Map<String, dynamic>>(
+          '/products/$id',
+          data: data,
+        )).data!,
+      );
+  Future<void> delete(int id) async {
+    await _dio.delete('/products/$id');
+  }
+
   Future<RemoteProduct> details(int id, {CancelToken? cancelToken}) async {
     final response = await _dio.get<Map<String, dynamic>>(
       '/products/$id',

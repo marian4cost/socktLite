@@ -30,8 +30,18 @@ class DatabaseHelper {
     return _database = await _factory.openDatabase(
       filename,
       options: OpenDatabaseOptions(
-        version: 1,
+        version: 2,
+        onUpgrade: (db, oldVersion, newVersion) async {
+          if (oldVersion < 2) {
+            await db.execute(
+              'CREATE TABLE catalog_changes (id INTEGER PRIMARY KEY, payload TEXT)',
+            );
+          }
+        },
         onCreate: (database, version) async {
+          await database.execute(
+            'CREATE TABLE catalog_changes (id INTEGER PRIMARY KEY, payload TEXT)',
+          );
           await database.execute('''
             CREATE TABLE local_products (
               id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -61,6 +71,58 @@ class DatabaseHelper {
         },
       ),
     );
+  }
+
+  Future<Map<int, Map<String, dynamic>?>> catalogChanges() async {
+    final rows = await (await database).query('catalog_changes');
+    return {
+      for (final row in rows)
+        row['id'] as int: row['payload'] == null
+            ? null
+            : jsonDecode(row['payload'] as String) as Map<String, dynamic>,
+    };
+  }
+
+  Future<void> createCatalogChange(Map<String, dynamic> payload) async {
+    final db = await database;
+    // DummyJSON reutiliza IDs. A transação reserva um ID local por criação,
+    // inclusive quando duas respostas de POST chegam simultaneamente.
+    await db.transaction((txn) async {
+      final rows = await txn.rawQuery(
+        'SELECT MIN(id) AS minimum_id FROM catalog_changes WHERE id < 0',
+      );
+      final id = (rows.single['minimum_id'] as int? ?? 0) - 1;
+      await txn.insert('catalog_changes', {
+        'id': id,
+        'payload': jsonEncode({...payload, 'id': id}),
+      });
+    });
+  }
+
+  Future<void> saveCatalogChange(int id, Map<String, dynamic>? payload) async {
+    final db = await database;
+    // A alteração e o resumo salvo nos favoritos representam o mesmo produto.
+    await db.transaction((txn) async {
+      await txn.insert('catalog_changes', {
+        'id': id,
+        'payload': payload == null ? null : jsonEncode(payload),
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
+      if (payload == null) {
+        await txn.delete('favorites', where: 'product_id = ?', whereArgs: [id]);
+      } else {
+        await txn.update(
+          'favorites',
+          {
+            'title': payload['title'],
+            'price': payload['price'],
+            'thumbnail': payload['thumbnail'],
+            'category': payload['category'],
+          },
+          where: 'product_id = ?',
+          whereArgs: [id],
+        );
+      }
+    });
   }
 
   /// Substitui a lista inteira em uma única operação de banco.

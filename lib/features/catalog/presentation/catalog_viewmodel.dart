@@ -1,9 +1,35 @@
 import 'package:dio/dio.dart';
+
+import '../../favorites/presentation/favorites_viewmodel.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/catalog_repository.dart';
 import '../domain/catalog_category.dart';
 import '../domain/remote_product.dart';
+
+final catalogMutationProvider = Provider((ref) => CatalogMutation(ref));
+
+class CatalogMutation {
+  CatalogMutation(this.ref);
+  final Ref ref;
+  Future<void> save(RemoteProduct? product, Map<String, dynamic> data) async {
+    await ref.read(catalogRepositoryProvider).save(product, data);
+    refresh();
+  }
+
+  Future<void> delete(RemoteProduct product) async {
+    await ref.read(catalogRepositoryProvider).delete(product);
+    refresh();
+  }
+
+  void refresh() {
+    ref.invalidate(favoritesViewModelProvider);
+    ref.invalidate(catalogViewModelProvider);
+    ref.invalidate(catalogDetailsProvider);
+    ref.invalidate(catalogCategoriesProvider);
+  }
+}
 
 typedef CatalogQuery = ({String search, String? category});
 

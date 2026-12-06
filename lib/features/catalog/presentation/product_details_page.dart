@@ -7,6 +7,8 @@ import '../../../core/widgets/product_image.dart';
 import '../../../core/widgets/status_view.dart';
 import '../domain/remote_product.dart';
 import 'catalog_viewmodel.dart';
+import 'remote_product_form_page.dart';
+import '../../favorites/presentation/favorites_page.dart';
 import 'offline_notice.dart';
 
 class ProductDetailsPage extends ConsumerWidget {
@@ -40,6 +42,58 @@ class ProductDetailsPage extends ConsumerWidget {
                     padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
                     children: [
                       if (result.fromCache) const OfflineNotice(),
+                      Wrap(
+                        children: [
+                          FavoriteButton(product: product),
+                          IconButton(
+                            tooltip: 'Editar',
+                            icon: const Icon(Icons.edit),
+                            onPressed: () => Navigator.push(
+                              context,
+                              MaterialPageRoute<void>(
+                                builder: (_) =>
+                                    RemoteProductFormPage(product: product),
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: 'Excluir',
+                            icon: const Icon(Icons.delete_outline),
+                            onPressed: () async {
+                              final confirmed = await showDialog<bool>(
+                                context: context,
+                                builder: (ctx) => AlertDialog(
+                                  title: const Text('Excluir produto?'),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () =>
+                                          Navigator.pop(ctx, false),
+                                      child: const Text('Cancelar'),
+                                    ),
+                                    FilledButton(
+                                      onPressed: () => Navigator.pop(ctx, true),
+                                      child: const Text('Excluir'),
+                                    ),
+                                  ],
+                                ),
+                              );
+                              if (confirmed != true || !context.mounted) return;
+                              try {
+                                await ref
+                                    .read(catalogMutationProvider)
+                                    .delete(product);
+                                if (context.mounted) Navigator.pop(context);
+                              } catch (e) {
+                                if (context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(content: Text(readableError(e))),
+                                  );
+                                }
+                              }
+                            },
+                          ),
+                        ],
+                      ),
                       ClipRRect(
                         borderRadius: BorderRadius.circular(24),
                         child: SizedBox(

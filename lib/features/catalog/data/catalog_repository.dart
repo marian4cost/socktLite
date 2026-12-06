@@ -30,6 +30,58 @@ class CatalogRepository {
   final CatalogRemoteDataSource _remote;
   final DatabaseHelper _database;
 
+  Future<List<RemoteProduct>> _merge(
+    List<RemoteProduct> products,
+    String search,
+    String? category,
+  ) async {
+    final changes = await _readCatalogChangesForConsultation();
+    final result = {for (final p in products) p.id: p};
+    for (final entry in changes.entries) {
+      result.remove(entry.key);
+      final json = entry.value;
+      if (json != null) {
+        final p = RemoteProduct.fromJson(json);
+        if ((category == null || p.category == category) &&
+            [
+              p.title,
+              p.description,
+              p.category,
+              p.brand ?? '',
+            ].any((s) => s.toLowerCase().contains(search.toLowerCase()))) {
+          result[p.id] = p;
+        }
+      }
+    }
+    return result.values.toList();
+  }
+
+  Future<void> save(RemoteProduct? original, Map<String, dynamic> data) async {
+    if (original == null) {
+      final response = await _remote.create(data);
+      await _database.createCatalogChange(response.toJson());
+    } else if (original.id < 0) {
+      await _database.saveCatalogChange(original.id, {
+        ...original.toJson(),
+        ...data,
+        'id': original.id,
+      });
+    } else {
+      final response = await _remote.update(original.id, data);
+      await _database.saveCatalogChange(original.id, {
+        ...response.toJson(),
+        ...original.toJson(),
+        ...data,
+        'id': original.id,
+      });
+    }
+  }
+
+  Future<void> delete(RemoteProduct product) async {
+    if (product.id >= 0) await _remote.delete(product.id);
+    await _database.saveCatalogChange(product.id, null);
+  }
+
   Future<CatalogResult<List<RemoteProduct>>> list({
     required String search,
     required String? category,
@@ -53,7 +105,7 @@ class CatalogRepository {
           debugPrint('Não foi possível atualizar o cache do catálogo.');
         }
       }
-      return CatalogResult(products);
+      return CatalogResult(await _merge(products, search, category));
     } on DioException catch (error) {
       if (!isConnectionFailure(error)) rethrow;
       final cached = await _readCachedProducts();
@@ -71,7 +123,10 @@ class CatalogRepository {
         ].any((field) => field.toLowerCase().contains(term));
         return matchesCategory && matchesSearch;
       });
-      return CatalogResult(filtered.toList(), fromCache: true);
+      return CatalogResult(
+        await _merge(filtered.toList(), search, category),
+        fromCache: true,
+      );
     }
   }
 
@@ -106,6 +161,11 @@ class CatalogRepository {
     RemoteProduct preview, {
     CancelToken? cancelToken,
   }) async {
+    final changes = await _readCatalogChangesForConsultation();
+    final cachedChange = changes[preview.id];
+    if (cachedChange != null) {
+      return CatalogResult(RemoteProduct.fromJson(cachedChange));
+    }
     try {
       return CatalogResult(
         await _remote.details(preview.id, cancelToken: cancelToken),
@@ -115,6 +175,17 @@ class CatalogRepository {
 
       // O card já contém os campos exibidos na ficha de detalhes.
       return CatalogResult(preview, fromCache: true);
+    }
+  }
+
+  Future<Map<int, Map<String, dynamic>?>>
+  _readCatalogChangesForConsultation() async {
+    try {
+      return await _database.catalogChanges();
+    } on DatabaseException {
+      // A consulta ainda pode usar a resposta da API ou o cache existente.
+      debugPrint('Não foi possível ler as alterações locais do catálogo.');
+      return const {};
     }
   }
 
