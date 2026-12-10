@@ -12,6 +12,7 @@ import 'package:stocklite/features/inventory/data/inventory_repository.dart';
 import 'package:stocklite/features/inventory/domain/local_product.dart';
 
 void main() {
+  // Inicializa SQLite de verdade para rodar os testes fora do Android.
   setUpAll(sqfliteFfiInit);
 
   test(
@@ -34,6 +35,7 @@ void main() {
       dio.interceptors.add(
         InterceptorsWrapper(
           onRequest: (request, handler) {
+            // Anota a requisição e simula a rede sem depender da disponibilidade da API.
             requests.add(request);
             if (offline) {
               handler.reject(
@@ -64,6 +66,7 @@ void main() {
         CatalogRemoteDataSource(dio),
         database,
       );
+      // A lista completa preenche o cache. A busca seguinte não deve substituí-la.
       final full = await repository.list(search: '', category: null);
       expect(full.data.length, 2);
       expect(full.fromCache, isFalse);
@@ -75,6 +78,7 @@ void main() {
       expect(requests.last.path, '/products/search');
       expect(requests.last.queryParameters['q'], 'Celular');
 
+      // Força a leitura offline e confirma que o cache ainda contém a lista completa.
       offline = true;
       final categorized = await repository.list(
         search: 'mes',
@@ -117,6 +121,7 @@ void main() {
       final original = (await first.list()).single;
       await (await initialDatabase.database).close();
 
+      // Reabre o mesmo arquivo para comprovar que os dados ficaram em disco.
       final reopened = DatabaseHelper(
         databaseFactoryFfi,
         databasePath: filename,
@@ -136,6 +141,7 @@ void main() {
             quantity: 0,
           ),
         ),
+        // A validação do repositório é exercitada diretamente, sem formulário.
         throwsArgumentError,
       );
       await second.save(

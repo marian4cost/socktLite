@@ -69,6 +69,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    // Abre os detalhes a partir do card e confere a descrição retornada pelo cliente simulado.
     await tester.tap(find.text('Monitor de teste'));
     await tester.pumpAndSettle();
     expect(find.text('Tela para demonstração'), findsOneWidget);
@@ -85,6 +86,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Nenhum favorito.'), findsOneWidget);
 
+    // No estoque, o teste tenta enviar campos vazios antes de cadastrar um item válido.
     await tester.tap(find.text('Estoque'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Novo produto'));
@@ -115,6 +117,7 @@ void main() {
     expect(find.text('Caderno'), findsOneWidget);
     expect(find.textContaining('3 un. em estoque'), findsOneWidget);
 
+    // Abre a edição do mesmo registro e verifica que a quantidade zero é aceita.
     await tester.tap(find.text('Caderno'));
     await tester.pumpAndSettle();
     await tester.enterText(
@@ -142,6 +145,7 @@ void main() {
     await tester.tap(find.text('Excluir'));
     await tester.pumpAndSettle();
     expect(find.text('Excluir do estoque?'), findsOneWidget);
+    // Cancelar a confirmação preserva o item. O trecho seguinte confirma a exclusão.
     await tester.tap(find.text('Cancelar'));
     await tester.pumpAndSettle();
     expect(find.text('Caderno'), findsOneWidget);

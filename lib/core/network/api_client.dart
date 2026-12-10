@@ -15,6 +15,7 @@ class SessionExpired extends Notifier<int> {
   void clear() => state = 0;
 }
 
+// Compartilha uma instância do Dio. O interceptor de sessão entrou na etapa 4.
 final apiClientProvider = Provider<ApiClient>((ref) {
   final storage = ref.watch(sessionStorageProvider);
   final client = ApiClient();
@@ -54,14 +55,17 @@ final apiClientProvider = Provider<ApiClient>((ref) {
       },
     ),
   );
+  // Vincula o encerramento do Dio à vida do provider, em vez de cada tela fechar a conexão.
   ref.onDispose(client.close);
   return client;
 });
 
 /// Centraliza a URL, os prazos e os logs de todas as requisições.
 class ApiClient {
+  // Aplica as mesmas configurações de rede a todo o catálogo.
   ApiClient()
     : dio = Dio(
+        // Centraliza URL, prazos e formato antes de qualquer requisição do catálogo.
         BaseOptions(
           baseUrl: 'https://dummyjson.com',
           connectTimeout: const Duration(seconds: 8),
@@ -69,6 +73,7 @@ class ApiClient {
           responseType: ResponseType.json,
         ),
       ) {
+    // Registra metadados da requisição no modo de depuração.
     if (kDebugMode) {
       dio.interceptors.add(
         InterceptorsWrapper(
@@ -77,6 +82,7 @@ class ApiClient {
               '${response.requestOptions.method} '
               '${response.requestOptions.path} → ${response.statusCode}',
             );
+            // Entrega a resposta também para o restante da cadeia do Dio.
             handler.next(response);
           },
           onError: (error, handler) {
@@ -93,5 +99,6 @@ class ApiClient {
 
   final Dio dio;
 
+  // Encerra conexões pendentes no descarte do provider.
   void close() => dio.close(force: true);
 }

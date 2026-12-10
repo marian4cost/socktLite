@@ -8,15 +8,19 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'app.dart';
 import 'core/storage/database_helper.dart';
 
+// O Riverpod entrega a fábrica SQLite apropriada à plataforma.
 Future<void> main() async {
+  // Prepara a comunicação com os plugins antes de chamar qualquer serviço nativo.
   WidgetsFlutterBinding.ensureInitialized();
   // Android usa o sqflite nativo. Linux usa o mesmo banco por meio do FFI.
   if (Platform.isLinux) {
     sqfliteFfiInit();
+    // Guarda o banco em uma pasta persistente do aplicativo, fora da pasta de build.
     final directory = await getApplicationSupportDirectory();
     await databaseFactoryFfi.setDatabasesPath(directory.path);
     runApp(
       ProviderScope(
+        // Esta substituição vale para todos os providers dentro da árvore no Linux.
         overrides: [
           databaseFactoryProvider.overrideWithValue(databaseFactoryFfi),
         ],

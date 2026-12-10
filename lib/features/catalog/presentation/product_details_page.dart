@@ -12,12 +12,15 @@ import '../../favorites/presentation/favorites_page.dart';
 import 'offline_notice.dart';
 
 class ProductDetailsPage extends ConsumerWidget {
+  /// Recebe a prévia selecionada no catálogo para consultar e apresentar sua ficha.
   const ProductDetailsPage({super.key, required this.preview});
 
   final RemoteProduct preview;
 
   @override
+  /// Observa os detalhes e apresenta progresso, erro ou ficha, sinalizando dados offline.
   Widget build(BuildContext context, WidgetRef ref) {
+    // A consulta de detalhes parte do produto que o usuário tocou na lista.
     final provider = catalogDetailsProvider(preview);
     final theme = Theme.of(context);
     final dollars = NumberFormat.simpleCurrency(locale: 'pt_BR', name: 'USD');
@@ -34,6 +37,7 @@ class ProductDetailsPage extends ConsumerWidget {
               onRetry: () => ref.invalidate(provider),
             ),
             data: (result) {
+              // Usa o produto escolhido pelo repositório, que pode ser a prévia em caso de falha de rede.
               final product = result.data;
               return Center(
                 child: ConstrainedBox(

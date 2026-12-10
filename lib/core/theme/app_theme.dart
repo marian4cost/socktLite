@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 abstract final class AppTheme {
+  // Centraliza as cores e os contornos dos campos no Material 3.
   static final light = ThemeData(
     useMaterial3: true,
     colorScheme: ColorScheme.fromSeed(

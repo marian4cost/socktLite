@@ -1,4 +1,5 @@
 class LocalProduct {
+  /// Cria um produto imutável; o id pode ficar ausente até o primeiro cadastro.
   const LocalProduct({
     this.id,
     required this.name,
@@ -17,6 +18,7 @@ class LocalProduct {
   final int quantity;
   final String? imageUrl;
 
+  /// Reconstrói um produto a partir das colunas do SQLite e normaliza o preço para double.
   factory LocalProduct.fromMap(Map<String, Object?> map) {
     return LocalProduct(
       id: map['id'] as int,
@@ -29,6 +31,7 @@ class LocalProduct {
     );
   }
 
+  /// Converte o produto para persistência, omitindo o id quando o banco deve gerá-lo.
   Map<String, Object?> toMap() => {
     if (id != null) 'id': id,
     'name': name,

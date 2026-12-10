@@ -16,13 +16,16 @@ import 'features/inventory/presentation/inventory_page.dart';
 import 'features/inventory/presentation/local_product_form_page.dart';
 
 class StockLiteApp extends ConsumerWidget {
+  // Widget raiz do tema, da localização e da navegação.
   const StockLiteApp({super.key});
 
+  // Mantém as rotas tipadas originais e verifica a sessão, integrada na etapa 4.
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(authViewModelProvider);
     final authenticated = session.asData?.value != null;
     return MaterialApp(
+      // A integração de sessão da etapa 4 recria a navegação ao entrar ou sair.
       key: ValueKey(authenticated),
       title: 'StockLite',
       debugShowCheckedModeBanner: false,
@@ -33,10 +36,12 @@ class StockLiteApp extends ConsumerWidget {
         AppRoutes.home: (_) =>
             authenticated ? const _HomePage() : const LoginPage(),
       },
+      // A rota recebe o produto do catálogo ou o item opcional do estoque.
       onGenerateRoute: (settings) {
         if (!authenticated) {
           return MaterialPageRoute<void>(builder: (_) => const LoginPage());
         }
+        // A tela anterior passa o objeto, e a rota confere tanto o nome quanto o tipo.
         final arguments = settings.arguments;
         if (settings.name == AppRoutes.productDetails &&
             arguments is RemoteProduct) {
@@ -46,6 +51,7 @@ class StockLiteApp extends ConsumerWidget {
           );
         }
 
+        // O formulário abre vazio com null e vem preenchido se receber um LocalProduct.
         if (settings.name == AppRoutes.inventoryForm &&
             (arguments == null || arguments is LocalProduct)) {
           return MaterialPageRoute<void>(
@@ -54,6 +60,7 @@ class StockLiteApp extends ConsumerWidget {
                 LocalProductFormPage(product: arguments as LocalProduct?),
           );
         }
+        // Devolve a decisão ao Navigator quando esta função não reconhece a rota.
         return null;
       },
     );
@@ -61,8 +68,10 @@ class StockLiteApp extends ConsumerWidget {
 }
 
 class _HomePage extends ConsumerStatefulWidget {
+  // Página que reúne os destinos da navegação principal.
   const _HomePage();
 
+  // Mantém a aba ativa no estado da página inicial.
   @override
   ConsumerState<_HomePage> createState() => _HomePageState();
 }
@@ -70,6 +79,7 @@ class _HomePage extends ConsumerStatefulWidget {
 class _HomePageState extends ConsumerState<_HomePage> {
   int _tab = 0;
 
+  // A ordem dos destinos acompanha a ordem dos filhos da pilha de telas.
   static const _destinations = [
     NavigationDestination(
       icon: Icon(Icons.grid_view_outlined),
@@ -93,11 +103,13 @@ class _HomePageState extends ConsumerState<_HomePage> {
     ),
   ];
 
+  // Fecha o teclado antes de trocar a aba.
   void _changeTab(int index) {
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() => _tab = index);
   }
 
+  // Usa navegação lateral em janelas largas e inferior nas compactas.
   @override
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 760;
@@ -172,6 +184,7 @@ class _HomePageState extends ConsumerState<_HomePage> {
               selectedIndex: _tab,
               onDestinationSelected: _changeTab,
             ),
+      // A aba Estoque abre o formulário sem argumentos para criar um item.
       floatingActionButton: _tab == 2
           ? FloatingActionButton.extended(
               onPressed: () =>

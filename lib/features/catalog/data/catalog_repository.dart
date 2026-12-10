@@ -10,6 +10,7 @@ import '../domain/catalog_category.dart';
 import '../domain/remote_product.dart';
 import 'catalog_remote_datasource.dart';
 
+/// Injeta o cliente remoto e o banco local no repositório observado pelas telas.
 final catalogRepositoryProvider = Provider<CatalogRepository>((ref) {
   return CatalogRepository(
     CatalogRemoteDataSource(ref.watch(apiClientProvider).dio),
@@ -18,6 +19,7 @@ final catalogRepositoryProvider = Provider<CatalogRepository>((ref) {
 });
 
 class CatalogResult<T> {
+  /// Reúne os dados e sua origem para a tela decidir se deve mostrar o aviso offline.
   const CatalogResult(this.data, {this.fromCache = false});
 
   final T data;
@@ -25,6 +27,7 @@ class CatalogResult<T> {
 }
 
 class CatalogRepository {
+  /// Recebe as dependências de rede e armazenamento sem criá-las dentro do repositório.
   CatalogRepository(this._remote, this._database);
 
   final CatalogRemoteDataSource _remote;
@@ -82,6 +85,7 @@ class CatalogRepository {
     await _database.saveCatalogChange(product.id, null);
   }
 
+  /// Prioriza a API e filtra o cache local quando a conexão falha.
   Future<CatalogResult<List<RemoteProduct>>> list({
     required String search,
     required String? category,
@@ -107,6 +111,7 @@ class CatalogRepository {
       }
       return CatalogResult(await _merge(products, search, category));
     } on DioException catch (error) {
+      // Somente falhas de conexão ativam a pesquisa offline; sem cache, o erro permanece.
       if (!isConnectionFailure(error)) rethrow;
       final cached = await _readCachedProducts();
       if (cached == null) rethrow;
@@ -115,6 +120,7 @@ class CatalogRepository {
       final filtered = cached.where((product) {
         final matchesCategory =
             category == null || product.category == category;
+        // A busca offline procura o termo em vários campos sem distinguir maiúsculas.
         final matchesSearch = [
           product.title,
           product.description,
@@ -130,6 +136,7 @@ class CatalogRepository {
     }
   }
 
+  /// Obtém categorias remotas ou as reconstrói a partir dos produtos em cache.
   Future<CatalogResult<List<CatalogCategory>>> categories({
     CancelToken? cancelToken,
   }) async {
@@ -140,6 +147,7 @@ class CatalogRepository {
       final cached = await _readCachedProducts();
       if (cached == null) rethrow;
 
+      // Remove categorias repetidas antes de ordenar e preparar os rótulos do filtro.
       final slugs = cached.map((product) => product.category).toSet().toList()
         ..sort();
       return CatalogResult(
@@ -157,6 +165,7 @@ class CatalogRepository {
     }
   }
 
+  /// Consulta a ficha do produto e reutiliza a prévia recebida quando falta conexão.
   Future<CatalogResult<RemoteProduct>> details(
     RemoteProduct preview, {
     CancelToken? cancelToken,
@@ -189,6 +198,7 @@ class CatalogRepository {
     }
   }
 
+  /// Converte o cache JSON em produtos; null indica que não existe catálogo salvo.
   Future<List<RemoteProduct>?> _readCachedProducts() async {
     final cache = await _database.getCatalogCache();
     return cache?.map(RemoteProduct.fromJson).toList();

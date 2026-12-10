@@ -9,9 +9,11 @@ import '../domain/local_product.dart';
 import 'inventory_viewmodel.dart';
 
 class InventoryPage extends ConsumerStatefulWidget {
+  /// Cria a página de consulta e gerenciamento do estoque local.
   const InventoryPage({super.key});
 
   @override
+  /// Cria o estado que mantém a pesquisa e o bloqueio de exclusão.
   ConsumerState<InventoryPage> createState() => _InventoryPageState();
 }
 
@@ -19,6 +21,7 @@ class _InventoryPageState extends ConsumerState<InventoryPage> {
   String _search = '';
   int? _deletingId;
 
+  /// Pede confirmação antes de excluir e informa sucesso ou falha, liberando o bloqueio ao terminar.
   Future<void> _confirmDeletion(LocalProduct product) async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -37,8 +40,10 @@ class _InventoryPageState extends ConsumerState<InventoryPage> {
         ],
       ),
     );
+    // Fechar ou cancelar o diálogo não autoriza remover o produto.
     if (!mounted || confirmed != true) return;
 
+    // Bloqueia os botões e o toque de edição enquanto a exclusão está em andamento.
     setState(() => _deletingId = product.id);
     try {
       await ref.read(inventoryViewModelProvider.notifier).delete(product.id!);
@@ -51,11 +56,13 @@ class _InventoryPageState extends ConsumerState<InventoryPage> {
         const SnackBar(content: Text('Não foi possível excluir o produto.')),
       );
     } finally {
+      // Libera as interações tanto no sucesso quanto na falha.
       if (mounted) setState(() => _deletingId = null);
     }
   }
 
   @override
+  /// Observa o estoque e apresenta carregamento, falha, busca ou lista com ações por produto.
   Widget build(BuildContext context) {
     final products = ref.watch(inventoryViewModelProvider);
     final theme = Theme.of(context);
@@ -96,6 +103,7 @@ class _InventoryPageState extends ConsumerState<InventoryPage> {
               message: 'Não foi possível abrir o estoque.',
               onRetry: () => ref.invalidate(inventoryViewModelProvider),
             ),
+            // O estoque pode estar vazio no banco ou conter itens que não combinam com a busca.
             data: (items) {
               if (items.isEmpty) {
                 return const StatusView(
@@ -104,6 +112,7 @@ class _InventoryPageState extends ConsumerState<InventoryPage> {
                 );
               }
 
+              // A busca é local e verifica nome, categoria e descrição em minúsculas.
               final matches = items.where((product) {
                 return [
                   product.name,
@@ -126,6 +135,7 @@ class _InventoryPageState extends ConsumerState<InventoryPage> {
                 itemBuilder: (context, index) {
                   final product = matches[index];
                   return Card(
+                    // Mantém a identidade de cada card mesmo depois de filtrar ou ordenar a lista.
                     key: ValueKey(product.id),
                     margin: EdgeInsets.zero,
                     child: ListTile(
@@ -141,6 +151,7 @@ class _InventoryPageState extends ConsumerState<InventoryPage> {
                         '${product.category} · ${reais.format(product.price)}\n'
                         '${product.quantity} un. em estoque',
                       ),
+                      // Envia o produto para preencher o mesmo formulário usado no cadastro.
                       onTap: _deletingId != null
                           ? null
                           : () => Navigator.pushNamed<void>(

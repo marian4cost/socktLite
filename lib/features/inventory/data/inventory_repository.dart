@@ -4,6 +4,7 @@ import '../../../core/storage/database_helper.dart';
 import '../domain/local_product.dart';
 import 'inventory_local_datasource.dart';
 
+/// Monta o repositório com a fonte SQLite e observa a dependência do banco.
 final inventoryRepositoryProvider = Provider<InventoryRepository>((ref) {
   return InventoryRepository(
     InventoryLocalDataSource(ref.watch(databaseHelperProvider)),
@@ -11,12 +12,15 @@ final inventoryRepositoryProvider = Provider<InventoryRepository>((ref) {
 });
 
 class InventoryRepository {
+  /// Recebe a fonte local responsável pelas operações no SQLite.
   const InventoryRepository(this._local);
 
   final InventoryLocalDataSource _local;
 
+  /// Encaminha a consulta dos produtos à fonte local.
   Future<List<LocalProduct>> list() => _local.list();
 
+  /// Valida os dados antes de salvar, mesmo quando o chamador não usa o formulário.
   Future<void> save(LocalProduct product) {
     // Mantém as mesmas regras de cadastro para qualquer chamador.
     if (product.name.trim().isEmpty ||
@@ -28,8 +32,10 @@ class InventoryRepository {
         'Preencha nome, categoria, preço e quantidade válidos.',
       );
     }
+    // Com os dados validados, a fonte local decide entre inserir e atualizar.
     return _local.save(product);
   }
 
+  /// Encaminha à fonte local a exclusão do identificador informado.
   Future<void> delete(int id) => _local.delete(id);
 }

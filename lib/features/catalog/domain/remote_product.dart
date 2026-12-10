@@ -1,4 +1,5 @@
 class RemoteProduct {
+  /// Cria um produto imutável com dados obrigatórios e informações comerciais opcionais.
   const RemoteProduct({
     required this.id,
     required this.title,
@@ -23,21 +24,25 @@ class RemoteProduct {
   final double? rating;
   final String? brand;
 
+  /// Lê o JSON da API, normaliza números e define valores padrão para campos ausentes.
   factory RemoteProduct.fromJson(Map<String, dynamic> json) {
     return RemoteProduct(
       id: json['id'] as int,
       title: json['title'] as String,
       description: json['description'] as String? ?? '',
       category: json['category'] as String,
+      // O JSON pode trazer um inteiro ou decimal. O app usa double nos dois casos.
       price: (json['price'] as num).toDouble(),
       stock: json['stock'] as int? ?? 0,
       thumbnail: json['thumbnail'] as String? ?? '',
+      // Desconto, avaliação e marca são opcionais na resposta.
       discountPercentage: (json['discountPercentage'] as num?)?.toDouble(),
       rating: (json['rating'] as num?)?.toDouble(),
       brand: json['brand'] as String?,
     );
   }
 
+  /// Serializa os campos do produto para preservar suas informações no cache local.
   Map<String, dynamic> toJson() => {
     'id': id,
     'title': title,

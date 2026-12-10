@@ -72,6 +72,78 @@ ViewModels em `presentation`.
   aceita vírgula ou ponto e a quantidade aceita zero. A exclusão exige
   confirmação.
 
+## Guia de estudo por arquivo
+
+Abra os links abaixo para estudar o código comentado no checkout atual. Os
+commits `673011e` e `2073a88` registram as entregas das etapas 1 e 2. A base
+do app, a API e o SQLite surgiram na etapa 1. A etapa 2 acrescentou as rotas
+que levam às telas, o catálogo e o CRUD do estoque. Os comentários indicam
+onde login, favoritos e alterações remotas foram integrados mais tarde.
+
+### Inicialização e código compartilhado
+
+| Arquivo | Papel no app |
+| --- | --- |
+| [main.dart](lib/main.dart) | Inicia o Flutter e o Riverpod. Usa SQLite nativo no Android e configura a fábrica FFI no Linux. |
+| [app.dart](lib/app.dart) | Configura o MaterialApp e o idioma. Define as abas e as rotas que recebem os produtos selecionados. |
+| [app_theme.dart](lib/core/theme/app_theme.dart) | Define o tema Material 3, as cores e a aparência dos campos. |
+| [app_routes.dart](lib/core/navigation/app_routes.dart) | Centraliza os nomes da rota inicial, dos detalhes e do formulário de estoque. |
+| [api_client.dart](lib/core/network/api_client.dart) | Configura o Dio, o endereço da DummyJSON, os tempos limite e os logs de depuração. |
+| [dio_error_handler.dart](lib/core/network/dio_error_handler.dart) | Identifica falhas de conexão e transforma erros HTTP em mensagens de tela. |
+| [database_helper.dart](lib/core/storage/database_helper.dart) | Abre o SQLite, cria as tabelas e lê ou substitui a listagem completa salva no cache. |
+| [session_storage.dart](lib/core/storage/session_storage.dart) | Lê, grava e remove o token nas preferências. O perfil validado foi acrescentado na etapa 4. |
+| [product_image.dart](lib/core/widgets/product_image.dart) | Carrega a imagem e mostra um indicador ou ícone enquanto aguarda, se a URL estiver vazia ou se houver erro. |
+| [status_view.dart](lib/core/widgets/status_view.dart) | Exibe mensagens de erro ou de lista vazia, com botão de nova tentativa quando a tela fornece essa ação. |
+
+### Catálogo da etapa 2
+
+| Arquivo | Papel no app |
+| --- | --- |
+| [remote_product.dart](lib/features/catalog/domain/remote_product.dart) | Representa um produto da API e converte seus atributos de e para JSON. |
+| [catalog_category.dart](lib/features/catalog/domain/catalog_category.dart) | Representa a categoria pelo identificador usado na API e pelo nome exibido. |
+| [catalog_remote_datasource.dart](lib/features/catalog/data/catalog_remote_datasource.dart) | Envia os GETs de lista, busca, categorias e detalhes e converte as respostas. |
+| [catalog_repository.dart](lib/features/catalog/data/catalog_repository.dart) | Atualiza o cache na consulta completa e recupera os dados locais quando falta conexão. |
+| [catalog_viewmodel.dart](lib/features/catalog/presentation/catalog_viewmodel.dart) | Liga o Riverpod ao repositório e acompanha as consultas de produtos, categorias e detalhes. |
+| [catalog_page.dart](lib/features/catalog/presentation/catalog_page.dart) | Monta Catálogo e Explorar com busca, filtros, ordenação, grade e abertura dos detalhes. |
+| [product_details_page.dart](lib/features/catalog/presentation/product_details_page.dart) | Carrega a ficha pelo ID e exibe os dados do produto selecionado. |
+| [offline_notice.dart](lib/features/catalog/presentation/offline_notice.dart) | Avisa que a tela está mostrando dados guardados no dispositivo. |
+
+**Ordem para ler a busca.** Em `catalog_page.dart`, comece por
+`_scheduleSearch`. Siga pelo ViewModel até `CatalogRepository.list` e
+`CatalogRemoteDataSource.list`. No repositório, veja qual caminho é seguido
+quando a API responde e qual é seguido quando falta conexão.
+
+### Estoque da etapa 2
+
+| Arquivo | Papel no app |
+| --- | --- |
+| [local_product.dart](lib/features/inventory/domain/local_product.dart) | Representa um item do estoque e converte seus campos de e para o formato gravado no SQLite. |
+| [inventory_local_datasource.dart](lib/features/inventory/data/inventory_local_datasource.dart) | Lista, insere, atualiza e exclui registros na tabela local. |
+| [inventory_repository.dart](lib/features/inventory/data/inventory_repository.dart) | Confere nome, categoria, preço e quantidade antes de encaminhar a gravação. |
+| [inventory_viewmodel.dart](lib/features/inventory/presentation/inventory_viewmodel.dart) | Carrega e atualiza a lista depois que o SQLite confirma a gravação ou a exclusão. |
+| [inventory_page.dart](lib/features/inventory/presentation/inventory_page.dart) | Mostra o estoque, filtra a lista, abre a edição e pede confirmação antes de excluir. |
+| [local_product_form_page.dart](lib/features/inventory/presentation/local_product_form_page.dart) | Preenche os campos para edição, valida os dados e envia o produto ao ViewModel. |
+
+**Ordem para ler o cadastro.** Comece por `_save` no formulário. Siga pelo
+ViewModel e pelo repositório até `InventoryLocalDataSource.save`. Compare
+`id == null`, que insere um produto, com a atualização de um ID existente.
+
+### Testes e arquivos de apoio
+
+| Arquivo | Papel no projeto |
+| --- | --- |
+| [repositories_test.dart](test/repositories_test.dart) | Simula conexão e falha de rede e verifica o cache, as validações e a persistência em SQLite. |
+| [widget_test.dart](test/widget_test.dart) | Exercita os detalhes do catálogo e o fluxo de cadastro, busca, edição e exclusão no estoque. Recebeu verificações de favoritos depois. |
+| [pubspec.yaml](pubspec.yaml) | Declara o projeto, as dependências e a configuração Flutter. |
+| [pubspec.lock](pubspec.lock) | Registra as versões efetivamente resolvidas das dependências. |
+| [analysis_options.yaml](analysis_options.yaml) | Configura as regras de análise estática do Dart. |
+| [README.md](README.md) | Reúne instruções de execução, arquitetura e roteiro de demonstração. |
+
+O projeto Flutter também inclui `android/` e `linux/`, com configurações de
+compilação, recursos e código de inicialização das plataformas. Os
+`.gitignore` tratam dos arquivos locais e de build, e `.metadata` registra
+informações que o Flutter usa para manter o projeto.
+
 ## Roteiro para apresentação
 
 1. Entre com a conta pública de demonstração da DummyJSON, usuário `emilys` e

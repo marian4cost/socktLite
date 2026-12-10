@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 class OfflineNotice extends StatelessWidget {
+  /// Cria o aviso reutilizável de que os dados apresentados estão salvos no dispositivo.
   const OfflineNotice({super.key});
 
   @override
+  /// Mostra ícone e mensagem offline com cores contrastantes obtidas do tema.
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Container(

@@ -19,17 +19,20 @@ enum CatalogOrder {
   highestPrice('Maior preço'),
   bestRated('Melhor avaliação');
 
+  /// Associa um rótulo legível a cada opção de ordenação do catálogo.
   const CatalogOrder(this.label);
 
   final String label;
 }
 
 class CatalogPage extends ConsumerStatefulWidget {
+  /// Reutiliza a página entre catálogo com busca e exploração por categoria.
   const CatalogPage({super.key, this.explore = false});
 
   final bool explore;
 
   @override
+  /// Cria o estado que guarda busca, categoria e ordem escolhidas pelo usuário.
   ConsumerState<CatalogPage> createState() => _CatalogPageState();
 }
 
@@ -41,12 +44,14 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
   CatalogOrder _order = CatalogOrder.original;
 
   @override
+  /// Cancela a busca pendente e libera o controlador antes de remover a tela.
   void dispose() {
     _searchDelay?.cancel();
     _searchController.dispose();
     super.dispose();
   }
 
+  /// Espera uma pausa de 350 ms na digitação antes de atualizar a consulta de produtos.
   void _scheduleSearch(String text) {
     _searchDelay?.cancel();
     // Aguarda uma pausa na digitação para evitar um GET por tecla.
@@ -55,6 +60,7 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
     });
   }
 
+  /// Ordena uma cópia dos produtos para preservar a lista original do provider.
   List<RemoteProduct> _sortProducts(List<RemoteProduct> products) {
     final sorted = [...products];
     switch (_order) {
@@ -71,12 +77,15 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
   }
 
   @override
+  /// Observa os produtos e monta filtros, carregamento, erros, resultados e atualização manual.
   Widget build(BuildContext context) {
+    // Ao mudar o termo ou a categoria, a tela passa a observar uma consulta diferente.
     final provider = catalogViewModelProvider((
       search: _search,
       category: _category,
     ));
     final products = ref.watch(provider);
+    // A lista de categorias só é necessária na aba Explorar.
     final categories = widget.explore
         ? ref.watch(catalogCategoriesProvider)
         : null;
@@ -103,6 +112,7 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
                 TextField(
                   controller: _searchController,
                   onChanged: _scheduleSearch,
+                  // A tecla de pesquisa aplica o termo imediatamente e cancela a espera do temporizador.
                   onSubmitted: (text) {
                     _searchDelay?.cancel();
                     setState(() => _search = text.trim());
@@ -123,6 +133,7 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
                   ),
                 ),
               if (categories != null) ...[
+                // Cada resultado do provider tem seu próprio estado de tela.
                 categories.when(
                   loading: () => const LinearProgressIndicator(),
                   error: (_, _) => TextButton.icon(
@@ -138,6 +149,7 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
                         value: result.data.any((item) => item.slug == _category)
                             ? _category!
                             : '',
+                        // O valor vazio da opção Todas vira null, que representa ausência de filtro.
                         onChanged: (value) => setState(
                           () => _category = value == '' ? null : value,
                         ),
@@ -161,6 +173,7 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
                     ],
                   ),
                 ),
+                // A ordenação muda a apresentação da lista carregada.
                 DropdownButton<CatalogOrder>(
                   isExpanded: true,
                   value: _order,
@@ -179,6 +192,7 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
           ),
         ),
         Expanded(
+          // O Riverpod informa se a consulta está carregando, falhou ou retornou dados.
           child: products.when(
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (error, _) => StatusView(
@@ -216,6 +230,7 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
                       ],
                     ),
                   ),
+                  // A origem informada pelo repositório controla o aviso de uso do cache.
                   if (result.fromCache) const OfflineNotice(),
                   Expanded(
                     child: sorted.isEmpty
@@ -224,6 +239,7 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
                             message: 'Nenhum produto encontrado.',
                           )
                         : RefreshIndicator(
+                            // O gesto espera uma nova leitura do provider antes de finalizar o indicador.
                             onRefresh: () async {
                               try {
                                 ref.invalidate(provider);
@@ -246,17 +262,20 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
 }
 
 class _ProductGrid extends StatelessWidget {
+  /// Recebe os produtos já filtrados e ordenados para construir seus cards.
   const _ProductGrid({required this.products});
 
   final List<RemoteProduct> products;
 
   @override
+  /// Adapta a grade à largura e à escala do texto; cada card abre os detalhes do produto.
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final textScaler = MediaQuery.textScalerOf(context);
     final dollars = NumberFormat.simpleCurrency(locale: 'pt_BR', name: 'USD');
     return LayoutBuilder(
       builder: (context, constraints) {
+        // Texto maior exige mais espaço por card e pode reduzir o número de colunas.
         final minCardWidth = 158 + (textScaler.scale(16) - 16).clamp(0, 96);
         final columns = ((constraints.maxWidth - 28) / minCardWidth)
             .floor()
@@ -282,6 +301,7 @@ class _ProductGrid extends StatelessWidget {
                 onTap: () => Navigator.pushNamed<void>(
                   context,
                   AppRoutes.productDetails,
+                  // Envia o item inteiro para que os detalhes tenham uma prévia durante a consulta.
                   arguments: product,
                 ),
                 child: Column(

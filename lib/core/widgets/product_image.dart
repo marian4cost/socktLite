@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
 class ProductImage extends StatelessWidget {
+  // Aceita uma URL opcional para que produtos sem imagem também sejam exibidos.
   const ProductImage({super.key, required this.url});
 
   final String? url;
 
+  // Mantém o mesmo ícone para URL ausente e falha de carregamento.
   @override
   Widget build(BuildContext context) {
     final placeholder = Icon(
@@ -24,6 +26,7 @@ class ProductImage extends StatelessWidget {
                 excludeFromSemantics: true,
                 errorBuilder: (_, _, _) => placeholder,
                 loadingBuilder: (context, child, progress) {
+                  // O Flutter entrega o widget da imagem quando não há mais progresso para exibir.
                   if (progress == null) return child;
                   return const SizedBox.square(
                     dimension: 22,

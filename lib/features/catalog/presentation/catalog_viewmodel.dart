@@ -31,21 +31,27 @@ class CatalogMutation {
   }
 }
 
+// O par de filtros forma a chave que identifica uma consulta do Riverpod.
 typedef CatalogQuery = ({String search, String? category});
 
+/// Mantém um estado assíncrono independente por busca e categoria, descartado sem observadores.
 final catalogViewModelProvider = AsyncNotifierProvider.autoDispose
     .family<CatalogViewModel, CatalogResult<List<RemoteProduct>>, CatalogQuery>(
+      // O Riverpod cria um ViewModel para cada combinação de busca e categoria.
       CatalogViewModel.new,
+      // A interface mostra o erro e oferece uma tentativa manual.
       retry: (count, error) => null,
     );
 
 class CatalogViewModel
     extends AsyncNotifier<CatalogResult<List<RemoteProduct>>> {
+  /// Associa esta instância à combinação de filtros que identifica sua consulta.
   CatalogViewModel(this.query);
 
   final CatalogQuery query;
 
   @override
+  /// Carrega os produtos pelo repositório e cancela a requisição ao descartar o provider.
   Future<CatalogResult<List<RemoteProduct>>> build() {
     // Cada busca tem seu próprio provider. Ao trocar o texto, a busca
     // anterior perde o observador e seu pedido HTTP pode ser cancelado.
@@ -61,6 +67,7 @@ class CatalogViewModel
   }
 }
 
+/// Carrega categorias sob demanda e cancela a chamada quando o provider é descartado.
 final catalogCategoriesProvider =
     FutureProvider.autoDispose<CatalogResult<List<CatalogCategory>>>((ref) {
       final cancelToken = CancelToken();
@@ -70,6 +77,7 @@ final catalogCategoriesProvider =
           .categories(cancelToken: cancelToken);
     }, retry: (count, error) => null);
 
+/// Cria uma consulta de detalhes por prévia de produto, com cancelamento no descarte.
 final catalogDetailsProvider = FutureProvider.autoDispose
     .family<CatalogResult<RemoteProduct>, RemoteProduct>((ref, preview) {
       final cancelToken = CancelToken();

@@ -4,25 +4,30 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as path;
 import 'package:sqflite/sqflite.dart';
 
+// Permite que o Linux injete a fábrica SQLite por FFI.
 final databaseFactoryProvider = Provider<DatabaseFactory>(
   (ref) => databaseFactory,
 );
 
+// Usa a fábrica SQLite configurada para este escopo.
 final databaseHelperProvider = Provider<DatabaseHelper>(
   (ref) => DatabaseHelper(ref.watch(databaseFactoryProvider)),
 );
 
 class DatabaseHelper {
+  // O caminho opcional permite abrir um arquivo separado nos testes.
   DatabaseHelper(this._factory, {String? databasePath}) : _path = databasePath;
 
   final DatabaseFactory _factory;
   final String? _path;
   Database? _database;
 
+  // Abre o banco uma vez. A versão 2 acrescentou as alterações do catálogo.
   Future<Database> get database async {
     final current = _database;
     if (current != null) return current;
 
+    // O caminho opcional permite aos testes usar um arquivo próprio ou um banco em memória.
     final filename =
         _path ?? path.join(await _factory.getDatabasesPath(), 'stocklite.db');
 
@@ -42,6 +47,7 @@ class DatabaseHelper {
           await database.execute(
             'CREATE TABLE catalog_changes (id INTEGER PRIMARY KEY, payload TEXT)',
           );
+          // O estoque tem ID próprio e o SQLite também verifica preço e quantidade.
           await database.execute('''
             CREATE TABLE local_products (
               id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -53,6 +59,7 @@ class DatabaseHelper {
               imageUrl TEXT
             )
           ''');
+          // A etapa 1 prepara a tabela. A ação de favoritar chegou na etapa 3.
           await database.execute('''
             CREATE TABLE favorites (
               product_id INTEGER PRIMARY KEY,
@@ -62,6 +69,7 @@ class DatabaseHelper {
               category TEXT NOT NULL
             )
           ''');
+          // A chave fixa permite substituir o catálogo completo em uma única operação.
           await database.execute('''
             CREATE TABLE products_cache (
               id INTEGER PRIMARY KEY CHECK (id = 1),
@@ -137,9 +145,11 @@ class DatabaseHelper {
   /// null indica que ainda não houve uma consulta completa bem-sucedida.
   Future<List<Map<String, dynamic>>?> getCatalogCache() async {
     final db = await database;
+    // O cache conserva uma única listagem completa, identificada pela chave 1.
     final rows = await db.query('products_cache', where: 'id = 1');
     if (rows.isEmpty) return null;
 
+    // Converte o texto gravado em uma lista de mapas que o repositório pode ler.
     final data = jsonDecode(rows.single['products_json'] as String) as List;
     return data.cast<Map<String, dynamic>>();
   }

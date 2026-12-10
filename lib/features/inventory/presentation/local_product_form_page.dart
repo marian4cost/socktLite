@@ -5,16 +5,19 @@ import '../domain/local_product.dart';
 import 'inventory_viewmodel.dart';
 
 class LocalProductFormPage extends ConsumerStatefulWidget {
+  /// Cria o formulário; receber um produto ativa o preenchimento para edição.
   const LocalProductFormPage({super.key, this.product});
 
   final LocalProduct? product;
 
   @override
+  /// Cria o estado que controla os campos e a operação de salvar.
   ConsumerState<LocalProductFormPage> createState() =>
       _LocalProductFormPageState();
 }
 
 class _LocalProductFormPageState extends ConsumerState<LocalProductFormPage> {
+  // A chave permite ao botão executar os validadores de todos os campos.
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _name;
   late final TextEditingController _category;
@@ -25,6 +28,7 @@ class _LocalProductFormPageState extends ConsumerState<LocalProductFormPage> {
   bool _saving = false;
 
   @override
+  /// Inicializa os controladores com o produto recebido ou os valores de um novo cadastro.
   void initState() {
     super.initState();
     // A presença de um produto preenche os campos e indica uma edição.
@@ -42,6 +46,7 @@ class _LocalProductFormPageState extends ConsumerState<LocalProductFormPage> {
   }
 
   @override
+  /// Libera todos os controladores quando o formulário sai da árvore de widgets.
   void dispose() {
     _name.dispose();
     _category.dispose();
@@ -52,33 +57,40 @@ class _LocalProductFormPageState extends ConsumerState<LocalProductFormPage> {
     super.dispose();
   }
 
+  /// Aceita preço com vírgula ou ponto e até duas casas decimais; retorna null se o formato falhar.
   double? _parsePrice(String text) {
     final input = text.trim();
     if (!RegExp(r'^\d+(?:[,.]\d{1,2})?$').hasMatch(input)) return null;
     return double.tryParse(input.replaceAll(',', '.'));
   }
 
+  /// Converte apenas dígitos em quantidade inteira; entradas incompatíveis retornam null.
   int? _parseQuantity(String text) {
     final input = text.trim();
     if (!RegExp(r'^\d+$').hasMatch(input)) return null;
     return int.tryParse(input);
   }
 
+  /// Retorna a mensagem de obrigatoriedade ou null quando o texto está preenchido.
   String? _required(String? value) {
     return value == null || value.trim().isEmpty ? 'Campo obrigatório.' : null;
   }
 
+  /// Remove espaços das extremidades e transforma campos opcionais vazios em null.
   String? _optionalText(TextEditingController controller) {
     final text = controller.text.trim();
     return text.isEmpty ? null : text;
   }
 
+  /// Valida os campos, grava pelo ViewModel e fecha a tela no sucesso; falhas permitem tentar novamente.
   Future<void> _save() async {
+    // Não envia novamente enquanto salva nem persiste campos que falharam na validação.
     if (_saving || !_formKey.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
     setState(() => _saving = true);
 
     final product = LocalProduct(
+      // Preservar o id faz a fonte atualizar o registro em vez de criar outro.
       id: widget.product?.id,
       name: _name.text.trim(),
       category: _category.text.trim(),
@@ -92,6 +104,7 @@ class _LocalProductFormPageState extends ConsumerState<LocalProductFormPage> {
       await ref.read(inventoryViewModelProvider.notifier).save(product);
       if (!mounted) return;
       setState(() => _saving = false);
+      // Fecha a tela somente depois da gravação e da verificação de mounted.
       Navigator.pop(context);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Produto salvo no estoque.')),
@@ -106,8 +119,10 @@ class _LocalProductFormPageState extends ConsumerState<LocalProductFormPage> {
   }
 
   @override
+  /// Monta os campos com validadores e bloqueia edição, botão e retorno durante a gravação.
   Widget build(BuildContext context) {
     return PopScope(
+      // Impede a saída durante a operação de gravação.
       canPop: !_saving,
       child: Scaffold(
         appBar: AppBar(
@@ -152,6 +167,7 @@ class _LocalProductFormPageState extends ConsumerState<LocalProductFormPage> {
                       hintText: '0,00',
                     ),
                     validator: (value) {
+                      // Primeiro converte o texto, depois exige um preço finito e maior que zero.
                       final price = _parsePrice(value ?? '');
                       if (price == null || !price.isFinite || price <= 0) {
                         return 'Use um valor maior que zero com até dois decimais.';
@@ -167,6 +183,7 @@ class _LocalProductFormPageState extends ConsumerState<LocalProductFormPage> {
                     keyboardType: TextInputType.number,
                     textInputAction: TextInputAction.next,
                     validator: (value) {
+                      // O número zero indica um item sem unidades no momento e é permitido.
                       final quantity = _parseQuantity(value ?? '');
                       return quantity == null || quantity < 0
                           ? 'Informe uma quantidade inteira a partir de zero.'
@@ -193,6 +210,7 @@ class _LocalProductFormPageState extends ConsumerState<LocalProductFormPage> {
                     keyboardType: TextInputType.url,
                     validator: (value) {
                       final text = value?.trim() ?? '';
+                      // A imagem é opcional; quando preenchida, exige HTTPS e um host.
                       if (text.isEmpty) return null;
                       final url = Uri.tryParse(text);
                       if (url == null ||
@@ -205,6 +223,7 @@ class _LocalProductFormPageState extends ConsumerState<LocalProductFormPage> {
                   ),
                   const SizedBox(height: 20),
                   FilledButton.icon(
+                    // A ação fica desativada durante a gravação para evitar envio duplo.
                     onPressed: _saving ? null : _save,
                     icon: _saving
                         ? const SizedBox.square(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 class StatusView extends StatelessWidget {
+  // A tentativa é opcional para atender também a estados sem ação.
   const StatusView({
     super.key,
     required this.icon,
@@ -12,6 +13,7 @@ class StatusView extends StatelessWidget {
   final String message;
   final VoidCallback? onRetry;
 
+  // Permite rolagem quando a mensagem não cabe na altura disponível.
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
@@ -24,6 +26,7 @@ class StatusView extends StatelessWidget {
             Icon(icon, size: 36, color: colors.primary),
             const SizedBox(height: 12),
             Text(message, textAlign: TextAlign.center),
+            // O botão só aparece quando a tela forneceu uma ação para repetir a operação.
             if (onRetry != null) ...[
               const SizedBox(height: 12),
               OutlinedButton.icon(
