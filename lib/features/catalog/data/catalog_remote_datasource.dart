@@ -1,3 +1,12 @@
+// Faço o pedido certo à DummyJSON, como buscar por phone ou consultar um
+// produto pelo ID. Quando chega o JSON, transformo os dados em produtos que o
+// app pode usar.
+
+// No roteiro — Digite phone. O pedido enviado à DummyJSON usa q=phone. Cada
+// produto que vem na resposta é preparado para aparecer como um card.
+
+//busca de produto por nome ou palavra chave
+
 import 'package:dio/dio.dart';
 
 import '../domain/catalog_category.dart';

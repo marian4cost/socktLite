@@ -1,3 +1,9 @@
+// O StockLite começa aqui. Preparo o Flutter e escolho como o app vai usar o
+// SQLite em cada plataforma. O ProviderScope dá às telas acesso ao Riverpod.
+
+// No roteiro — Comece aqui. Antes de digitar phone, o app prepara o banco e
+// coloca as telas dentro do ProviderScope.
+
 import 'dart:io';
 
 import 'package:flutter/widgets.dart';

@@ -1,3 +1,12 @@
+// Nos testes, simulo falta de internet para conferir a cópia salva do catálogo.
+// Também reabro o banco para verificar que o estoque ficou gravado.
+
+// No roteiro — Este teste automatizado repete a ideia de cortar a rede depois
+// da consulta. Também reabre o banco para conferir se o Caderno ficou
+// gravado.
+
+
+
 import 'dart:io';
 
 import 'package:dio/dio.dart';

@@ -1,3 +1,9 @@
+// Tento buscar na DummyJSON. Se recebo a lista completa, atualizo a cópia
+// salva. Se faltar internet, procuro nessa cópia e aviso à tela quando a uso.
+
+// No roteiro — Carregue a lista completa com internet. Depois, ao tocar em
+// Atualizar sem rede, o repositório usa a cópia e avisa a tela.
+
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

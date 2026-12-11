@@ -1,3 +1,13 @@
+// Mostro a lista do estoque e busco por nome, categoria ou descrição entre os
+// itens carregados. Ao tocar num item, abro a edição. Para excluir, peço
+// confirmação.
+
+// No roteiro — Busque por papelaria para encontrar o Caderno. Toque nele para
+// editar ou use o menu para excluir. Ao cancelar a confirmação, o item
+// permanece.
+
+// informações que aparecem na minha página de estoque
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';

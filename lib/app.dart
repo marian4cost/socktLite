@@ -1,3 +1,10 @@
+// Configuro o tema, o idioma e as abas. Aqui também recebo o produto escolhido
+// e abro a tela de detalhes ou o formulário do estoque.
+
+// No roteiro — Ao tocar num resultado de phone, esta configuração abre os
+// detalhes. No Estoque, ela abre o formulário vazio ou com o Caderno
+// preenchido.
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

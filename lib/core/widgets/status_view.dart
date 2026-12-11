@@ -1,3 +1,13 @@
+// Mostro a mensagem que a tela envia quando ocorre um erro ou não aparecem
+// resultados. O botão Tentar novamente só aparece se houver uma ação para
+// repetir.
+
+// No roteiro — Se quiser mostrar a lista vazia, busque um termo sem
+// resultado. Quando a consulta falha e a tela permite repetir, aparece Tentar
+// novamente.
+
+// mensagem de algum erro de busca não encontrada
+
 import 'package:flutter/material.dart';
 
 class StatusView extends StatelessWidget {

@@ -1,3 +1,11 @@
+// Recebo o produto selecionado e consulto a ficha pelo ID. Se a conexão falhar,
+// posso mostrar os dados que já vieram do card com um aviso.
+
+// No roteiro — Toque em um card de phone. A página recebe o ID e busca a
+// ficha. Se a rede falhar, pode mostrar os dados que já vieram do card.
+
+// página de descrição mais aprofundada do meu produto
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';

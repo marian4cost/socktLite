@@ -1,3 +1,11 @@
+// No Catálogo, mostro a busca por texto. Em Explorar, mostro os filtros de
+// categoria e a ordenação. Nas duas abas, tocar no card abre os detalhes.
+
+// No roteiro — Digite phone, abra um card e depois escolha uma categoria em
+// Explorar. Esta página recebe essas ações e exibe o resultado.
+
+// tela que renderiza os meus produtos
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';

@@ -1,3 +1,8 @@
+// Nos testes, simulo toques e digitação para conferir os detalhes do catálogo e
+// o cadastro, a busca, a edição e a exclusão no estoque.
+// No roteiro — Este teste automatizado reproduz a demonstração do estoque:
+// formulário vazio, cadastro do Caderno, busca, edição para 0 e exclusão.
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

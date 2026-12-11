@@ -1,3 +1,12 @@
+// Organizo os dados de um item do estoque. toMap prepara os valores para
+// gravar, e fromMap monta o produto com os dados que o SQLite devolveu.
+
+// No roteiro — O Caderno vira um conjunto de valores para gravar com toMap.
+// Quando a lista é lida novamente, fromMap devolve o item com o preço e a
+// quantidade.
+
+// renderização do meu estoque com base no meu sqlite
+
 class LocalProduct {
   /// Cria um produto imutável; o id pode ficar ausente até o primeiro cadastro.
   const LocalProduct({

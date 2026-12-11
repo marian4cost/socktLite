@@ -1,3 +1,13 @@
+// Abro o SQLite e preparo as tabelas. Quando funciona a consulta completa do
+// catálogo, guardo uma cópia da lista. Os itens do estoque ficam em uma tabela
+// própria.
+
+// No roteiro — A lista completa que carreguei com internet fica disponível
+// para o teste offline. O Caderno cadastrado depois vai para outra tabela do
+// mesmo banco.
+
+// preparação das minhas tabelas no sqllite
+
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';

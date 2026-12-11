@@ -1,3 +1,13 @@
+// Guardo os dados de cada produto do catálogo. fromJson monta o produto a
+// partir da resposta. toJson prepara os mesmos dados para salvar uma cópia.
+
+// No roteiro — Abra um resultado de phone. O nome e o preço que aparecem
+// vieram de fromJson. Ao guardar a lista, toJson prepara esses dados para o
+// banco.
+
+// prepara os dados dos produtos para serem copiados para meu sqlite
+// 
+
 class RemoteProduct {
   /// Cria um produto imutável com dados obrigatórios e informações comerciais opcionais.
   const RemoteProduct({

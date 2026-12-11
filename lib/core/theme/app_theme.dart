@@ -1,3 +1,9 @@
+// Uso o Material 3 como base e defino as cores e as bordas dos campos num só
+// lugar. As telas usam esse mesmo padrão visual.
+
+// No roteiro — Compare o campo Buscar no catálogo com o campo Nome do
+// estoque. As duas telas recebem o mesmo padrão de cores e bordas.
+
 import 'package:flutter/material.dart';
 
 abstract final class AppTheme {

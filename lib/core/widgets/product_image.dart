@@ -1,3 +1,10 @@
+// Carrego a imagem do produto pelo endereço dela. Mostro um círculo enquanto
+// espero ou um ícone se não houver imagem ou se o carregamento falhar.
+
+// No roteiro — Ao abrir os detalhes, mostre a imagem. Se ela ainda estiver
+// carregando, aparece um círculo. Se falhar, aparece um ícone no lugar.
+
+// carregamento da imagem
 import 'package:flutter/material.dart';
 
 class ProductImage extends StatelessWidget {

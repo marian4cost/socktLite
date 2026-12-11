@@ -1,3 +1,11 @@
+// Confiro nome, categoria, preço maior que zero e quantidade a partir de zero.
+// Se os dados estiverem válidos, encaminho o item para gravação.
+
+// No roteiro — No exemplo do Caderno, nome e categoria precisam estar
+// preenchidos. O preço 12,50 passa, e a edição para 0 unidades também passa.
+
+// verificações para passar informações válidas quando to adicionando um novo produto
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/storage/database_helper.dart';

@@ -1,3 +1,12 @@
+// Identifico quando a rede falha para que o catálogo possa usar a cópia salva.
+// Também traduzo os erros em mensagens que a tela consegue mostrar.
+
+// No roteiro — Ao desligar a internet e tocar em Atualizar, a falha é
+// reconhecida como problema de conexão. Isso permite ao catálogo tentar a
+// cópia salva.
+
+// identifica erro de conexão
+
 import 'package:dio/dio.dart';
 
 // Identifica as falhas que permitem consultar o catálogo em cache.

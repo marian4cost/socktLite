@@ -1,3 +1,10 @@
+// Peço a lista do estoque ao repositório. Quando o banco termina de salvar ou
+// excluir, peço ao Riverpod que carregue a lista novamente.
+
+// No roteiro — Mude a quantidade do Caderno de 3 para 0. Quando o banco
+// confirma, o Riverpod carrega a lista de novo. O mesmo acontece depois de
+// excluir.
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/inventory_repository.dart';

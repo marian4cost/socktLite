@@ -1,3 +1,11 @@
+// Recebo o termo ou a categoria e peço os produtos ao repositório. A tela
+// acompanha a busca e mostra a espera, o resultado ou um erro.
+
+// No roteiro — Depois de digitar phone, este arquivo leva o termo ao
+// repositório. A tela mostra o carregamento até receber produtos ou um erro.
+
+// função de filtragem de produtos
+
 import 'package:dio/dio.dart';
 
 import '../../favorites/presentation/favorites_viewmodel.dart';

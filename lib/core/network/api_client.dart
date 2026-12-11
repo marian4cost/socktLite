@@ -1,3 +1,8 @@
+// Prepara a conexão para a API de produtos
+
+// No roteiro — Ao digitar phone, o pedido usa o endereço base da DummyJSON
+// configurado aqui. O DataSource acrescenta o caminho da busca.
+
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

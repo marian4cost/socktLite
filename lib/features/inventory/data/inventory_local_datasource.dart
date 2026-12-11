@@ -1,3 +1,11 @@
+// Leio e gravo os itens no SQLite. Se o produto chega sem ID, cadastro um novo.
+// Com ID, atualizo a linha certa. Para excluir, uso o ID do item escolhido.
+
+// No roteiro — O Caderno começa sem ID e ganha um ao ser cadastrado. Ao
+// editar para 0 ou excluir, o banco usa o mesmo ID para achar a linha certa.
+
+// crio/edito itens que estou gerando, salvo e leio no sqlite
+
 import '../../../core/storage/database_helper.dart';
 import '../domain/local_product.dart';
 

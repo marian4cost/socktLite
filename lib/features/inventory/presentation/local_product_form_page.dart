@@ -1,3 +1,12 @@
+// Uso o mesmo formulário para criar e editar. Na edição, preencho os campos e
+// mantenho o ID. Ao salvar, confiro os campos e envio o produto ao ViewModel.
+
+// No roteiro — Tente salvar em branco e mostre os avisos. Cadastre Caderno
+// com preço 12,50 e quantidade 3. Na edição, os campos já aparecem
+// preenchidos.
+
+// formulario para criação de um itm próprio (seja no catalogo ou no meu estoque), oo forms é mesmo pra criação e edição
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

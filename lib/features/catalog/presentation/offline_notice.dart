@@ -1,3 +1,12 @@
+// Mostro “Sem conexão. Exibindo informações salvas” quando a tela recebe um
+// resultado marcado como vindo da cópia salva.
+
+// No roteiro — Depois de carregar a lista completa, desligue a internet e
+// toque em Atualizar. A tela mostra este aviso se recebeu os dados da cópia
+// salva.
+
+// notificação de que meu app esta trabalhando com notificações salvas
+
 import 'package:flutter/material.dart';
 
 class OfflineNotice extends StatelessWidget {
